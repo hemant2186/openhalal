@@ -183,11 +183,11 @@
     if (typeof name !== 'string' || !name.trim()) {
       throw new Error('Test case name must be a non-empty string.');
     }
-    if (typeof ingredients !== 'string' || !ingredients.trim()) {
-      throw new Error('Test case ingredients must be a non-empty string.');
-    }
     if (typeof expect !== 'string' || !VALID_VERDICTS.has(expect)) {
       throw new Error('Expected verdict must be one of: haram, doubtful, no_forbidden, halal_certified, unknown.');
+    }
+    if (typeof ingredients !== 'string' || (!ingredients.trim() && expect !== 'unknown')) {
+      throw new Error('Test case ingredients must be non-empty unless expected verdict is unknown.');
     }
 
     return JSON.stringify(
@@ -301,7 +301,7 @@
     const title = `${TEST_CASE_TEXT.issueTitlePrefix} ${name}`;
 
     let jsonBlock = '';
-    if (ingredients.trim()) {
+    if (ingredients.trim() || expect === 'unknown') {
       const json = hasValidExpect
         ? buildTestCase({ name, ingredients, expect })
         : JSON.stringify({ name, ingredients, expect: '<expected_verdict>' }, null, 2);
@@ -428,7 +428,7 @@
     const name = $('tc-name').value;
     const expect = $('tc-expect').value;
 
-    if (!ingredients.trim()) {
+    if (!ingredients.trim() && expect !== 'unknown') {
       setStatus(TEST_CASE_TEXT.errEmptyIngredients, 'err');
       $('ing').focus();
       return;
