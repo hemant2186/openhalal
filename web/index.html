@@ -118,6 +118,7 @@
   </footer>
 </main>
 <script src="engine.js"></script>
+<script src="testcase.js"></script>
 <script>
 (async function () {
   const RULES = await (await fetch('rules.json')).json();
@@ -166,40 +167,6 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   let last = null;
   let nameDirty = false;
-
-  /**
-   * Build a formatted JSON test case compatible with tests/cases.json.
-   *
-   * @param {{ name: string, ingredients: string, expect: string }} input
-   * @returns {string} Pretty-printed JSON string with keys in order: name, ingredients, expect.
-   */
-  function buildTestCase(input) {
-    if (!input || typeof input !== 'object' || Array.isArray(input)) {
-      throw new TypeError('Test case input must be an object.');
-    }
-
-    const { name, ingredients, expect } = input;
-
-    if (typeof name !== 'string' || !name.trim()) {
-      throw new Error('Test case name must be a non-empty string.');
-    }
-    if (typeof expect !== 'string' || !VALID_VERDICTS.has(expect)) {
-      throw new Error('Expected verdict must be one of: haram, doubtful, no_forbidden, halal_certified, unknown.');
-    }
-    if (typeof ingredients !== 'string' || (!ingredients.trim() && expect !== 'unknown')) {
-      throw new Error('Test case ingredients must be non-empty unless expected verdict is unknown.');
-    }
-
-    return JSON.stringify(
-      {
-        name: name.trim(),
-        ingredients,
-        expect,
-      },
-      null,
-      2
-    );
-  }
 
   function initTestCaseUI() {
     $('tc-heading').textContent = TEST_CASE_TEXT.heading;
